@@ -10,6 +10,7 @@ const about=main.querySelector('#about');
 const experience=main.querySelector('#experience');
 const footer=main.querySelector('footer');
 const projectTitle=workSection.querySelector('.section-top');
+const projectGrid=workSection.querySelector('.project-grid');
 const projects=[...workSection.querySelectorAll('.project')];
 const moreProjects=workSection.querySelector('.other-projects');
 const aboutCopy=about.querySelector('.about-left');
@@ -21,6 +22,7 @@ toolkit.querySelectorAll('.skill-group > div').forEach(group=>{
 const experienceTitle=experience.querySelector('.section-top');
 const timeline=experience.querySelector('.timeline');
 const certificates=experience.querySelector('.certs');
+const mobileNative=matchMedia('(max-width:760px)').matches||!finePointer;
 
 const scenes=[
   {id:'top',label:'INTRODUCTION',caption:'Curiosity becomes a direction.',nodes:[hero],nav:null},
@@ -51,7 +53,20 @@ scenes.forEach((scene,index)=>{
 });
 const steps=document.createElement('div');steps.className='story-steps';steps.setAttribute('aria-hidden','true');
 scenes.forEach(()=>{const step=document.createElement('div');step.className='story-step';steps.append(step)});
-main.replaceChildren(track);track.append(stage,steps);
+if(mobileNative){
+  projectGrid.replaceChildren(...projects);
+  workSection.replaceChildren(projectTitle,projectGrid,moreProjects);
+  about.replaceChildren(aboutCopy,toolkit);
+  experience.replaceChildren(experienceTitle,timeline,certificates);
+  main.replaceChildren(hero,ticker,workSection,about,experience,footer);
+  body.classList.add('mobile-story');
+  const mobileRevealTargets=[...hero.querySelectorAll('.eyebrow,h1,.intro,.actions,.quick-contact,.hero-meta'),...workSection.querySelectorAll('.section-top,.project,.other-heading,.other-projects>a'),...about.querySelectorAll('.about-left>*,.skills-panel>*'),...experience.querySelectorAll('.section-top,.timeline article,.certs'),footer];
+  mobileRevealTargets.forEach((element,index)=>{element.classList.add('mobile-reveal');element.style.setProperty('--mobile-step',String(Math.min(index,7)))});
+  if('IntersectionObserver'in window){
+    const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target)}}),{threshold:.12,rootMargin:'0px 0px -5% 0px'});
+    mobileRevealTargets.forEach(element=>observer.observe(element));
+  }else mobileRevealTargets.forEach(element=>element.classList.add('is-visible'));
+}else{main.replaceChildren(track);track.append(stage,steps)}
 const canvas=stage.querySelector('.particle-canvas');
 const cursor=stage.querySelector('.story-cursor');
 const ctx=canvas.getContext('2d',{alpha:true});
@@ -61,9 +76,9 @@ const pointer={x:-1000,y:-1000};
 const trail=[];
 const bursts=[];
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
-const particles=Array.from({length:300},(_,i)=>({x:Math.random(),y:Math.random(),seed:i,r:.7+Math.random()*1.3}));
+const particles=mobileNative?[]:Array.from({length:300},(_,i)=>({x:Math.random(),y:Math.random(),seed:i,r:.7+Math.random()*1.3}));
 function resizeCanvas(){
-  const rect=stage.getBoundingClientRect();width=rect.width;height=rect.height;dpr=Math.min(devicePixelRatio||1,1.6);
+  const rect=stage.getBoundingClientRect();width=rect.width;height=rect.height;dpr=Math.min(devicePixelRatio||1,1.35);
   canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);canvas.style.width=width+'px';canvas.style.height=height+'px';
   ctx.setTransform(dpr,0,0,dpr,0,0);scheduleParticles();
 }
@@ -82,7 +97,6 @@ const particleTargets=scenes.map((_,scene)=>particles.map((_,index)=>targetPoint
   particleRaf=0;if(!ctx)return;
   const dt=particleFrameTime?Math.min(50,now-particleFrameTime):16.7;particleFrameTime=now;
   const follow=1-Math.exp(-dt/125);let particlesMoving=false;
-  particleRaf=0;if(!ctx)return;
   ctx.clearRect(0,0,width,height);
   const current=Math.floor(storyPosition),blend=storyPosition-current;
   const points=particles.map((p,i)=>{
@@ -155,19 +169,20 @@ function goToScene(index){
   const travel=Math.max(1,track.offsetHeight-stage.offsetHeight);
   scrollTo({top:travel*index/(panels.length-1),behavior:reducedMotion?'auto':'smooth'});
 }
-resizeCanvas();main.replaceChildren(track);track.append(stage,steps);resizeCanvas();scheduleStory();
-addEventListener('resize',()=>{resizeCanvas();scheduleStory()},{passive:true});
-addEventListener('scroll',scheduleStory,{passive:true});
-addEventListener('pointermove',event=>{pointer.x=event.clientX;pointer.y=event.clientY;if(cursor){cursor.style.transform='translate3d('+event.clientX+'px,'+event.clientY+'px,0) translate(-50%,-50%)';cursor.classList.add('visible')}trail.push({x:event.clientX,y:event.clientY,t:performance.now()});if(trail.length>26)trail.shift();scheduleParticles()},{passive:true});
-addEventListener('pointerleave',()=>{pointer.x=-1000;pointer.y=-1000;cursor?.classList.remove('visible')});
-document.querySelectorAll('.nav a[href^="#"],.button[href^="#"]').forEach(link=>link.addEventListener('click',event=>{const id=link.getAttribute('href').slice(1),index=scenes.findIndex(scene=>scene.id===id||scene.nav===id);if(index<0)return;event.preventDefault();goToScene(index)}));
-document.querySelectorAll('.project').forEach(card=>{
-  if(!finePointer)return;
-  card.addEventListener('pointermove',event=>{const r=card.getBoundingClientRect(),x=(event.clientX-r.left)/r.width-.5,y=(event.clientY-r.top)/r.height-.5;card.style.setProperty('--rx',(-y*2.5)+'deg');card.style.setProperty('--ry',(x*3)+'deg')});
-  card.addEventListener('pointerleave',()=>{card.style.setProperty('--rx','0deg');card.style.setProperty('--ry','0deg')});
-});document.querySelectorAll('a,button').forEach(element=>{
-  element.addEventListener('pointerenter',()=>{const r=element.getBoundingClientRect();burstAt(r.left+r.width/2,r.top+r.height/2)},{passive:true});
-});
+if(!mobileNative){
+  resizeCanvas();scheduleStory();
+  addEventListener('resize',()=>{resizeCanvas();scheduleStory()},{passive:true});
+  addEventListener('scroll',scheduleStory,{passive:true});
+  addEventListener('pointermove',event=>{if(event.pointerType==='touch')return;pointer.x=event.clientX;pointer.y=event.clientY;if(cursor){cursor.style.transform='translate3d('+event.clientX+'px,'+event.clientY+'px,0) translate(-50%,-50%)';cursor.classList.add('visible')}trail.push({x:event.clientX,y:event.clientY,t:performance.now()});if(trail.length>26)trail.shift();scheduleParticles()},{passive:true});
+  addEventListener('pointerleave',()=>{pointer.x=-1000;pointer.y=-1000;cursor?.classList.remove('visible')});
+  document.querySelectorAll('.nav a[href^="#"],.button[href^="#"]').forEach(link=>link.addEventListener('click',event=>{const id=link.getAttribute('href').slice(1),index=scenes.findIndex(scene=>scene.id===id||scene.nav===id);if(index<0)return;event.preventDefault();goToScene(index)}));
+  document.querySelectorAll('.project').forEach(card=>{
+    if(!finePointer)return;
+    card.addEventListener('pointermove',event=>{const r=card.getBoundingClientRect(),x=(event.clientX-r.left)/r.width-.5,y=(event.clientY-r.top)/r.height-.5;card.style.setProperty('--rx',(-y*2.5)+'deg');card.style.setProperty('--ry',(x*3)+'deg')});
+    card.addEventListener('pointerleave',()=>{card.style.setProperty('--rx','0deg');card.style.setProperty('--ry','0deg')});
+  });
+  document.querySelectorAll('a,button').forEach(element=>element.addEventListener('pointerenter',()=>{const r=element.getBoundingClientRect();burstAt(r.left+r.width/2,r.top+r.height/2)},{passive:true}));
+}
 const themeButton=document.querySelector('.theme-toggle'),themeIcon=themeButton?.querySelector('.theme-icon'),themeWord=themeButton?.querySelector('.theme-word');
 function setTheme(theme){root.dataset.theme=theme;const next=theme==='dark'?'light':'dark';if(themeIcon)themeIcon.textContent=next==='dark'?'☾':'☼';if(themeWord)themeWord.textContent=next.toUpperCase();themeButton?.setAttribute('aria-label','Switch to '+next+' mode');themeButton?.setAttribute('title','Switch to '+next+' mode')}
 setTheme('dark');themeButton?.addEventListener('click',()=>{const next=root.dataset.theme==='dark'?'light':'dark';setTheme(next)});
@@ -191,15 +206,14 @@ const remiAnswers=[
 {keys:['education','university','study','degree','college','starex'],answer:'Ajeet is pursuing a B.Tech in Computer Science at Starex University, from 2024 and ongoing.'},
 {keys:['certification','certificate','oracle','azure','python palette'],answer:'Ajeet’s certifications are Oracle Cloud Infrastructure 2025: Foundation Associate; Python Palette: Visualizing Insight from SKLZ TECT LLP; and Azure Insights: Data and Cloud Foundation from SKLZ TECT LLP.'},
 {keys:['contact','email','phone','reach','location','where'],answer:'Ajeet is based in Gurugram, Haryana. Email: rawatajeet287@gmail.com. Phone: +91 98686 31055.'},
-{keys:['hobby','photography','instagram','soft skill','personal','outside'],answer:'Beyond technology, Ajeet lists problem solving, team collaboration, adaptability, photography, and editing. His photography Instagram is @wanders_in_pics.'},
-{keys:['hi','hello','hey','good morning','good evening'],answer:'Hi there! I’m Remi, Ajeet’s resume assistant. Ask about his projects, skills, education, experience, certifications, or contact details.'}
+
+{keys:['hobby','photography','instagram','soft skill','personal','outside'],answer:'Beyond technology, Ajeet lists problem solving, team collaboration, adaptability, photography, and editing. His photography Instagram is @wanders_in_pics.'},{keys:['hi','hello','hey','good morning','good evening'],answer:'Hi there! I’m Remi, Ajeet’s resume assistant. Ask about his projects, skills, education, experience, certifications, or contact details.'}
 ];
 function answerFor(question){const q=question.toLowerCase().replace(/[^a-z0-9@.+%\s-]/g,' ').replace(/\s+/g,' ').trim();const match=remiAnswers.find(item=>item.keys.some(key=>q.includes(key)));return match?.answer??'I can answer questions using Ajeet’s resume and portfolio. Try asking about his projects, technical skills, education, experience, certifications, or contact details.'}
 function addMessage(text,role){const message=document.createElement('div');message.className='remi-message '+role;const label=document.createElement('span');label.className='message-label';label.textContent=role==='user'?'YOU':'REMI';if(role==='agent'){const time=document.createElement('small');time.textContent='JUST NOW';label.append(time)}const p=document.createElement('p');p.textContent=text;message.append(label,p);remiMessages.append(message);remiMessages.scrollTop=remiMessages.scrollHeight}
 function sendRemi(question){const value=question.trim();if(!value||remiPanel.classList.contains('is-thinking'))return;addMessage(value,'user');remiInput.value='';remiPanel.classList.add('is-thinking');remiTyping.hidden=false;const answer=answerFor(value);setTimeout(()=>{remiPanel.classList.remove('is-thinking');remiTyping.hidden=true;addMessage(answer,'agent')},650+Math.min(value.length*5,550))}
 remiForm?.addEventListener('submit',event=>{event.preventDefault();sendRemi(remiInput.value)});
 document.querySelectorAll('.remi-suggestions button').forEach(button=>button.addEventListener('click',()=>sendRemi(button.textContent)));
-scheduleStory();
-
+if(!mobileNative)scheduleStory();
 
 

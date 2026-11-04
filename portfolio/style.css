@@ -196,3 +196,47 @@ footer{display:flex;align-items:center;gap:18px;padding:14px 0 0;border-top:1px 
 /* Keep scroll-scrubbed effects in sync with the scroll position. */
 .story-scene,.story-scene.is-active{transition:none!important;filter:none!important;will-change:opacity,transform}
 .story-scene.is-active .scene-content [style*="--reveal"]{filter:none!important;will-change:auto}
+.story-grain{animation:none}
+.story-scene{will-change:auto}
+.story-scene.is-active{will-change:opacity,transform}
+.mobile-reveal{opacity:0;transform:translate3d(0,16px,0);transition:opacity .48s ease,transform .55s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--mobile-step,0)*35ms)}
+.mobile-reveal.is-visible{opacity:1;transform:none}
+@media(max-width:760px),(pointer:coarse){
+  html{scroll-behavior:auto;scroll-padding-top:var(--nav-height)}
+  body.mobile-story{overflow-x:hidden;overscroll-behavior-y:auto}
+  .mobile-story main{display:block;width:100%;height:auto}
+  .mobile-story main>.hero,.mobile-story main>.section{width:min(1120px,calc(100% - 36px));margin-inline:auto}
+  .mobile-story .hero{min-height:0;grid-template-columns:1fr;gap:0;padding:42px 0 36px}
+  .mobile-story .hero-art{display:none}
+  .mobile-story .hero h1{font-size:clamp(3.15rem,12vw,5.3rem);margin:18px 0 14px}
+  .mobile-story .hero-meta{margin-top:23px}
+  .mobile-story .actions{flex-wrap:wrap;margin-top:20px}
+  .mobile-story .work.section,.mobile-story .about.section,.mobile-story .experience.section{display:block;padding:42px 0;border-top:1px solid var(--line)}
+  .mobile-story .section-top{display:block;margin-bottom:17px}
+  .mobile-story .section-top h2,.mobile-story .about h2{font-size:clamp(2.5rem,9.5vw,4.6rem)}
+  .mobile-story .section-top>p{margin-top:10px;font-size:12px}
+  .mobile-story .project-grid{display:grid;grid-template-columns:1fr;gap:14px}
+  .mobile-story .project{grid-template-columns:1fr;min-height:0;max-height:none;overflow:hidden;transform:none;transform-style:flat;backdrop-filter:none;box-shadow:0 12px 36px #0003}
+  .mobile-story .project-visual{height:205px;min-height:205px;padding:17px}
+  .mobile-story .project-visual:after{display:none}
+  .mobile-story .project-body{padding:18px}
+  .mobile-story .project h3{font-size:1.55rem}
+  .mobile-story .project-body p{font-size:12px;line-height:1.65}
+  .mobile-story .tags span:hover{transform:none}
+  .mobile-story .other-projects{grid-template-columns:1fr}
+  .mobile-story .other-heading{grid-column:1}
+  .mobile-story .about.section{display:grid;grid-template-columns:1fr;gap:20px}
+  .mobile-story .skills-panel{grid-template-columns:1fr}
+  .mobile-story .skills-heading,.mobile-story .school{grid-column:1}
+  .mobile-story .timeline article{grid-template-columns:88px 10px minmax(0,1fr) 14px;gap:9px}
+  .mobile-story .time-date{font-size:7px;overflow-wrap:anywhere}
+  .mobile-story .time-content h3{font-size:13px}
+  .mobile-story .certs{display:block}
+  .mobile-story .certs>span{display:block;margin-bottom:8px}
+  .mobile-story main>footer{width:min(1120px,calc(100% - 36px));margin:0 auto;padding:20px 0 26px;display:flex;flex-wrap:wrap;gap:12px}
+  .mobile-story .footer-links{flex-wrap:wrap;gap:10px;margin-left:0}
+  .mobile-story .copyright{margin-left:auto}
+  .mobile-story .remi-backdrop{backdrop-filter:none}
+}
+@media(max-width:380px){.mobile-story .nav{column-gap:5px}.mobile-story .brand-name{font-size:10px}.mobile-story .nav nav{gap:12px}.mobile-story .nav-cta{font-size:7px}.mobile-story .timeline article{grid-template-columns:72px 9px minmax(0,1fr) 12px;gap:7px}}
+@media(prefers-reduced-motion:reduce){.mobile-reveal,.mobile-reveal.is-visible{opacity:1;transform:none;transition:none}}
