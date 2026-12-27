@@ -66,6 +66,14 @@ if(mobileNative){
     const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target)}}),{threshold:.12,rootMargin:'0px 0px -5% 0px'});
     mobileRevealTargets.forEach(element=>observer.observe(element));
   }else mobileRevealTargets.forEach(element=>element.classList.add('is-visible'));
+  if(!reducedMotion){
+    const mobileCanvas=document.createElement('canvas');mobileCanvas.className='mobile-particle-canvas';mobileCanvas.setAttribute('aria-hidden','true');body.prepend(mobileCanvas);
+    const mobileCtx=mobileCanvas.getContext('2d',{alpha:true});const mobileDots=Array.from({length:48},()=>({x:Math.random(),y:Math.random(),r:.7+Math.random()*1.1,vx:(Math.random()-.5)*.00016,vy:(Math.random()-.5)*.0002}));
+    let mobileWidth=0,mobileHeight=0,mobileFrame=0,lastMobileFrame=0;
+    const resizeMobileCanvas=()=>{mobileWidth=innerWidth;mobileHeight=innerHeight;const scale=Math.min(devicePixelRatio||1,1);mobileCanvas.width=Math.round(mobileWidth*scale);mobileCanvas.height=Math.round(mobileHeight*scale);mobileCtx.setTransform(scale,0,0,scale,0,0)};
+    const animateMobileParticles=now=>{mobileFrame=0;if(document.hidden)return;if(now-lastMobileFrame<32){mobileFrame=requestAnimationFrame(animateMobileParticles);return}lastMobileFrame=now;mobileCtx.clearRect(0,0,mobileWidth,mobileHeight);for(const dot of mobileDots){dot.x+=dot.vx;dot.y+=dot.vy;if(dot.x<0||dot.x>1)dot.vx*=-1;if(dot.y<0||dot.y>1)dot.vy*=-1;mobileCtx.beginPath();mobileCtx.arc(dot.x*mobileWidth,dot.y*mobileHeight,dot.r,0,Math.PI*2);mobileCtx.fillStyle='rgba(144,226,239,.58)';mobileCtx.fill()}for(let i=0;i<mobileDots.length;i++)for(let j=i+1;j<mobileDots.length;j++){const a=mobileDots[i],b=mobileDots[j],dx=(a.x-b.x)*mobileWidth,dy=(a.y-b.y)*mobileHeight,d=Math.hypot(dx,dy);if(d<74){mobileCtx.beginPath();mobileCtx.moveTo(a.x*mobileWidth,a.y*mobileHeight);mobileCtx.lineTo(b.x*mobileWidth,b.y*mobileHeight);mobileCtx.strokeStyle='rgba(116,213,235,'+((1-d/74)*.12)+')';mobileCtx.stroke()}}mobileFrame=requestAnimationFrame(animateMobileParticles)};
+    const startMobileParticles=()=>{if(!document.hidden&&!mobileFrame)mobileFrame=requestAnimationFrame(animateMobileParticles)};resizeMobileCanvas();startMobileParticles();addEventListener('resize',resizeMobileCanvas,{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(mobileFrame);mobileFrame=0}else startMobileParticles()});
+  }
 }else{main.replaceChildren(track);track.append(stage,steps)}
 const canvas=stage.querySelector('.particle-canvas');
 const cursor=stage.querySelector('.story-cursor');
