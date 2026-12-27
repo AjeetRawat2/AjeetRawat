@@ -242,3 +242,6 @@ footer{display:flex;align-items:center;gap:18px;padding:14px 0 0;border-top:1px 
 @media(prefers-reduced-motion:reduce){.mobile-reveal,.mobile-reveal.is-visible{opacity:1;transform:none;transition:none}}
 
 .mobile-particle-canvas{position:fixed;z-index:0;inset:0;width:100%;height:100%;pointer-events:none;opacity:.72}.mobile-story .nav,.mobile-story main{position:relative;z-index:1}@media(prefers-reduced-motion:reduce){.mobile-particle-canvas{display:none}}
+
+/* Keep the desktop particle field above the vignette while content stays readable above it. */
+.particle-canvas{z-index:2;opacity:.98}.story-layers{z-index:3}
