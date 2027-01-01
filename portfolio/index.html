@@ -18,12 +18,23 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=particle-patterns-v2">
+    <link rel="stylesheet" href="style.css">
   </head>
   <body>
     <header class="nav"><a class="brand" href="#top"><span class="mark">A.</span><span class="brand-name">Ajeet Rawat</span></a>
       <nav><a class="nav-button" data-label="Selected work" href="#work"><span>Selected work</span></a><a class="nav-button" data-label="About" href="#about"><span>About</span></a><a class="nav-button" data-label="Experience" href="#experience"><span>Experience</span></a>
       </nav>
+      <div class="portfolio-switch" role="group" aria-label="Switch portfolio mode" data-mode="particle">
+        <span class="portfolio-switch__thumb" aria-hidden="true"></span>
+        <a href="index.html" class="portfolio-switch__opt is-active" data-target-mode="particle" aria-current="page">
+          <span class="portfolio-switch__full">Particle <small>(Main)</small></span>
+          <span class="portfolio-switch__short">Particle</span>
+        </a>
+        <a href="3d.html" class="portfolio-switch__opt" data-target-mode="3d">
+          <span class="portfolio-switch__full">3D Portfolio</span>
+          <span class="portfolio-switch__short">3D</span>
+        </a>
+      </div>
 <button class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-word">DARK</span></button><button class="nav-cta remi-launch" type="button" aria-haspopup="dialog" aria-controls="remi-chat"><span class="remi-spark">✳</span>Talk to Remi <span>↗</span></button>
     </header>
     <main id="top">
@@ -291,7 +302,7 @@
       <div class="remi-footnote">RESUME-GROUNDED · NO QUESTION TOO SMALL
       </div>
     </section>
-    <script src="main.js?v=particle-patterns-v2">
+    <script src="main.js">
     </script>
   </body>
 </html>

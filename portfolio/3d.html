@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Ajeet Rawat — AI/ML &amp; UI/UX Engineer Portfolio featuring an interactive scroll-driven 3D Sculta-Pipe dragon film." />
+  <title>Ajeet Rawat · 3D Dragon Portfolio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="is-loading">
+  <!-- FIXED FULL-VIEWPORT 3D WORLD CANVAS (Behind Info Cards) -->
+  <div id="bg-canvas" aria-hidden="true"></div>
+  <!-- TRANSPARENT FOREGROUND DRAGON CANVAS (UPMOST LAYER — Above Info Cards!) -->
+  <canvas id="dragon-canvas" class="dragon-overlay" aria-hidden="true"></canvas>
+  <div class="ambient-vignette" aria-hidden="true"></div>
+  <div class="cinema-bar cinema-bar--top" aria-hidden="true"></div>
+  <div class="cinema-bar cinema-bar--bottom" aria-hidden="true"></div>
+
+  <!-- ===================================================================== -->
+  <!-- STARTING LOADING SCREEN (Framing the Live Opening Dragon Animation)   -->
+  <!-- ===================================================================== -->
+  <div id="loader" class="loader" role="status" aria-live="polite" aria-label="Loading 3D portfolio">
+    <div class="loader__backdrop"></div>
+    <div class="loader__center">
+      <div class="loader__eyebrow">
+        <span class="loader__dot"></span>
+        <span>INTERACTIVE 3D PORTFOLIO · SCENE I</span>
+      </div>
+      <div class="loader__kanji" aria-hidden="true">雲峰蒼龍</div>
+      <h1 class="loader__name">AJEET RAWAT</h1>
+      <p class="loader__role">AI/ML &amp; UI/UX ENGINEER · GURUGRAM, INDIA</p>
+
+      <div class="loader__meter">
+        <div class="loader__track">
+          <div id="loader-bar" class="loader__fill"></div>
+        </div>
+        <div class="loader__meta">
+          <span id="loader-status">Initializing Sculta-Pipe 3D scene…</span>
+          <span id="loader-pct" class="loader__mono">0%</span>
+        </div>
+      </div>
+
+      <div class="loader__actions">
+        <span id="loader-time" class="loader__mono loader__time">INTRO 00:00.0 / 00:05.5</span>
+        <button id="loader-enter" class="btn btn--gold loader__enter" type="button">
+          <span>ENTER REALM</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"></path>
+            <path d="m12 5 7 7-7 7"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PERSISTENT GLASS NAVIGATION HUD                                       -->
+  <!-- ===================================================================== -->
+  <header id="hud-nav" class="hud-nav">
+    <a class="hud-nav__brand" href="#hero" data-jump="hero">
+      <span class="hud-nav__monogram">AR</span>
+      <span class="hud-nav__label">
+        <strong>Ajeet Rawat</strong>
+        <small>AI/ML · UI/UX</small>
+      </span>
+    </a>
+
+    <nav class="hud-nav__links" aria-label="Primary navigation">
+      <a href="#about" data-jump="about">About</a>
+      <a href="#skills" data-jump="skills">Skills</a>
+      <a href="#projects" data-jump="projects">Projects</a>
+      <a href="#experience" data-jump="experience">Experience</a>
+      <a href="#contact" data-jump="contact">Contact</a>
+    </nav>
+
+    <div class="portfolio-switch" role="group" aria-label="Switch portfolio mode" data-mode="3d">
+      <span class="portfolio-switch__thumb" aria-hidden="true"></span>
+      <a href="index.html" class="portfolio-switch__opt" data-target-mode="particle">
+        <span class="portfolio-switch__full">Particle <small>(Main)</small></span>
+        <span class="portfolio-switch__short">Particle</span>
+      </a>
+      <a href="3d.html" class="portfolio-switch__opt is-active" data-target-mode="3d" aria-current="page">
+        <span class="portfolio-switch__full">3D Portfolio</span>
+        <span class="portfolio-switch__short">3D</span>
+      </a>
+    </div>
+
+    <div class="hud-nav__tools">
+      <button id="btn-audio" class="icon-btn" type="button" title="Toggle ambient soundtrack" aria-label="Toggle ambient soundtrack" aria-pressed="false">
+        <svg id="icon-audio-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5 6 9H2v6h4l5 4V5Z"></path>
+          <line x1="22" y1="9" x2="16" y2="15"></line>
+          <line x1="16" y1="9" x2="22" y2="15"></line>
+        </svg>
+        <svg id="icon-audio-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" hidden>
+          <path d="M11 5 6 9H2v6h4l5 4V5Z"></path>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+      </button>
+      <button id="btn-replay-intro" class="icon-btn" type="button" title="Replay opening animation" aria-label="Replay opening animation">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+          <path d="M3 3v5h5"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- RIGHT-SIDE ACT FLIGHT SCRUBBER / SCROLL PROGRESS RAIL -->
+  <aside class="flight-rail" aria-label="Story scroll progress">
+    <div class="flight-rail__track">
+      <div id="flight-fill" class="flight-rail__fill"></div>
+    </div>
+    <div class="flight-rail__dots">
+      <button type="button" class="rail-dot is-active" data-jump="hero" title="Intro · Cloud Sea"><span></span></button>
+      <button type="button" class="rail-dot" data-jump="about" title="Profile · Metrics"><span></span></button>
+      <button type="button" class="rail-dot" data-jump="skills" title="Technical Skills"><span></span></button>
+      <button type="button" class="rail-dot" data-jump="projects" title="Projects"><span></span></button>
+      <button type="button" class="rail-dot" data-jump="experience" title="Experience &amp; Education"><span></span></button>
+      <button type="button" class="rail-dot" data-jump="contact" title="Contact · Sunset Roar"><span></span></button>
+    </div>
+  </aside>
+
+  <!-- BOTTOM-LEFT LIVE ACT READOUT -->
+  <div class="act-hud" aria-hidden="true">
+    <span id="act-label" class="act-hud__label">SCENE I // THE SEA OF CLOUDS</span>
+    <span class="act-hud__sep">·</span>
+    <span id="act-time" class="act-hud__time">00:00 / 01:00</span>
+    <span class="act-hud__sep">·</span>
+    <span class="act-hud__hint">HOVER COLUMN TO REVEAL</span>
+  </div>
+
+  <!-- SECTION TRANSITION IRIS / MIST FLASH -->
+  <div id="transition-mist" class="transition-mist" aria-hidden="true"></div>
+
+  <!-- ===================================================================== -->
+  <!-- SCROLL-DRIVEN PORTFOLIO CONTENT (Mapped 0..60s across 4 Cinema Acts)  -->
+  <!-- ===================================================================== -->
+  <main id="scroll-stage" class="scroll-stage">
+
+    <!-- SECTION 1: HERO (Act I: 0s - 9s, Emerging through Cloud Sea) -->
+    <section id="hero" class="story-section story-section--hero" data-act="SCENE I // THE SEA OF CLOUDS" data-t-start="0" data-t-end="9">
+      <div class="hero-card glass-panel reveal is-visible">
+        <div class="eyebrow">
+          <span class="eyebrow__bar"></span>
+          <span>B.TECH CS · AI/ML &amp; UI/UX</span>
+        </div>
+        <h2 class="hero-card__title">Ajeet<br /><span class="text-gold">Rawat</span></h2>
+        <p class="hero-card__lead">
+          Building machine-learning applications, LLM-powered systems, full-stack web apps, and user-centered Figma prototypes.
+        </p>
+        <div class="hero-card__meta">
+          <span>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            Gurugram, Haryana
+          </span>
+          <span>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+            rawatajeet287@gmail.com
+          </span>
+        </div>
+        <div class="hero-card__actions">
+          <a href="#projects" data-jump="projects" class="btn btn--gold">
+            <span>View Projects</span>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+          </a>
+          <a href="https://github.com/AjeetRawat2" target="_blank" rel="noopener noreferrer" class="btn btn--ghost">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.69-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.78-.01 3.16 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"></path></svg>
+            <span>GitHub</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="scroll-cue" aria-hidden="true">
+        <span class="scroll-cue__mouse"><i></i></span>
+        <span>SCROLL TO FLY</span>
+      </div>
+    </section>
+
+    <!-- SECTION 2: PROFILE & IMPACT (Act I→II: 9s - 18s) -->
+    <section id="about" class="story-section story-section--right" data-act="SCENE I → II // ABOVE THE RIDGE" data-t-start="9" data-t-end="18">
+      <div class="content-col content-col--narrow">
+        <article class="glass-panel reveal">
+          <div class="eyebrow">
+            <span class="eyebrow__bar"></span>
+            <span>01 / PROFILE</span>
+          </div>
+          <h2 class="section-title">Bridging <span class="text-teal">Machine Intelligence</span> &amp; Crafted Interfaces</h2>
+          <p class="body-text">
+            B.Tech Computer Science student focused on AI/ML and UI/UX, with hands-on experience building machine-learning applications, AI-assisted systems, web applications, and Figma prototypes. Strong foundation in Python, NLP, supervised learning, full-stack development, and user-centered design.
+          </p>
+
+          <div class="metrics-grid">
+            <div class="metric-tile">
+              <strong>82%</strong>
+              <span>Weighted F1-Score</span>
+              <small>Hackathon ML Triage</small>
+            </div>
+            <div class="metric-tile">
+              <strong>~80%</strong>
+              <span>Triage Effort Saved</span>
+              <small>Organizer Workflow</small>
+            </div>
+            <div class="metric-tile">
+              <strong>6</strong>
+              <span>Shipped Projects</span>
+              <small>AI/ML &amp; Full-Stack</small>
+            </div>
+            <div class="metric-tile">
+              <strong>3</strong>
+              <span>Certifications</span>
+              <small>Oracle · Azure · Python</small>
+            </div>
+          </div>
+
+          <div class="soft-skills">
+            <span class="pill pill--soft">Problem Solving</span>
+            <span class="pill pill--soft">Team Collaboration</span>
+            <span class="pill pill--soft">Adaptability</span>
+            <a class="pill pill--gold-link" href="https://instagram.com/wanders_in_pics" target="_blank" rel="noopener noreferrer">
+              Photography · @wanders_in_pics ↗
+            </a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 3: TECHNICAL SKILLS (Act II: 18s - 29s, Waterfalls & Pagodas) -->
+    <section id="skills" class="story-section story-section--left" data-act="SCENE II // WATERFALLS &amp; CLIFF PAGODAS" data-t-start="18" data-t-end="29">
+      <div class="content-col content-col--wide">
+        <div class="section-head glass-panel glass-panel--slim reveal">
+          <div class="eyebrow">
+            <span class="eyebrow__bar"></span>
+            <span>02 / TECHNICAL ARSENAL</span>
+          </div>
+          <h2 class="section-title">Stack &amp; <span class="text-gold">Capabilities</span></h2>
+        </div>
+
+        <div class="skills-grid">
+          <article class="glass-panel skill-card reveal">
+            <h3>AI / ML</h3>
+            <div class="pill-wrap">
+              <span class="pill">Machine Learning</span>
+              <span class="pill">Supervised Learning</span>
+              <span class="pill">NLP</span>
+              <span class="pill">Feature Engineering</span>
+              <span class="pill">Model Evaluation</span>
+              <span class="pill">AI/LLM Integration</span>
+            </div>
+          </article>
+
+          <article class="glass-panel skill-card reveal">
+            <h3>Generative AI</h3>
+            <div class="pill-wrap">
+              <span class="pill pill--gold">LLM Integration</span>
+              <span class="pill pill--gold">Groq API</span>
+              <span class="pill pill--gold">LLaMA 3.1</span>
+            </div>
+          </article>
+
+          <article class="glass-panel skill-card reveal">
+            <h3>ML &amp; Data</h3>
+            <div class="pill-wrap">
+              <span class="pill">Scikit-learn</span>
+              <span class="pill">Pandas</span>
+              <span class="pill">NLTK</span>
+              <span class="pill">TF-IDF</span>
+              <span class="pill">Logistic Regression</span>
+            </div>
+          </article>
+
+          <article class="glass-panel skill-card reveal">
+            <h3>Languages</h3>
+            <div class="pill-wrap">
+              <span class="pill">Python</span>
+              <span class="pill">JavaScript</span>
+              <span class="pill">HTML</span>
+              <span class="pill">CSS</span>
+            </div>
+          </article>
+
+          <article class="glass-panel skill-card reveal">
+            <h3>Backend</h3>
+            <div class="pill-wrap">
+              <span class="pill">Node.js</span>
+              <span class="pill">Django</span>
+              <span class="pill">Flask</span>
+            </div>
+          </article>
+
+          <article class="glass-panel skill-card reveal">
+            <h3>UI / UX Design</h3>
+            <div class="pill-wrap">
+              <span class="pill pill--gold">Figma</span>
+              <span class="pill pill--gold">Wireframing</span>
+              <span class="pill pill--gold">Prototyping</span>
+              <span class="pill pill--gold">User-Centered Design</span>
+            </div>
+          </article>
+
+          <article class="glass-panel skill-card reveal">
+            <h3>Database &amp; Cloud</h3>
+            <div class="pill-wrap">
+              <span class="pill">SQL</span>
+              <span class="pill">PostgreSQL</span>
+              <span class="pill">Cloud Fundamentals</span>
+            </div>
+          </article>
+
+          <article class="glass-panel skill-card reveal">
+            <h3>Tools</h3>
+            <div class="pill-wrap">
+              <span class="pill">Git</span>
+              <span class="pill">GitHub</span>
+              <span class="pill">REST APIs</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: PROJECTS (Act III: 29s - 42s, Orbiting the Sacred Peak) -->
+    <section id="projects" class="story-section story-section--full" data-act="SCENE III // ORBITING THE SACRED KARST SUMMIT" data-t-start="29" data-t-end="42">
+      <div class="content-col content-col--full">
+        <div class="section-head glass-panel glass-panel--slim reveal">
+          <div class="eyebrow">
+            <span class="eyebrow__bar"></span>
+            <span>03 / SELECTED WORK</span>
+          </div>
+          <h2 class="section-title">Featured <span class="text-teal">AI/ML</span> &amp; Web Projects</h2>
+        </div>
+
+        <div class="projects-grid">
+          <!-- Featured Project 1 -->
+          <article class="glass-panel project-card project-card--featured reveal">
+            <div class="project-card__top">
+              <span class="badge badge--gold">FLAGSHIP AI/ML</span>
+              <span class="badge">82% F1 · ~80% Saved</span>
+            </div>
+            <h3>Hackathon ML Triage &amp; AI Judging System</h3>
+            <ul class="project-card__list">
+              <li>Built an ML-powered triage platform classifying hackathon abstracts into technical tracks using TF-IDF and Logistic Regression.</li>
+              <li>Integrated an AI Judge Co-Pilot using Groq/LLaMA 3.1 to generate project architecture summaries and award justifications.</li>
+              <li>Implemented GitHub commit-history validation to flag projects whose activity predates the hackathon.</li>
+              <li>Achieved an <strong>82% weighted F1-score</strong> on the held-out test set and cut estimated organizer triage effort by <strong>~80%</strong>.</li>
+            </ul>
+            <div class="pill-wrap">
+              <span class="pill">Python</span>
+              <span class="pill">Django</span>
+              <span class="pill">Scikit-learn</span>
+              <span class="pill">NLP</span>
+              <span class="pill pill--gold">Groq</span>
+              <span class="pill pill--gold">LLaMA 3.1</span>
+            </div>
+            <div class="project-card__links">
+              <a href="https://github.com/AjeetRawat2/TriageSystem" target="_blank" rel="noopener noreferrer" class="link-arrow">
+                <span>github.com/AjeetRawat2/TriageSystem</span>
+                <span>↗</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- Featured Project 2 -->
+          <article class="glass-panel project-card reveal">
+            <div class="project-card__top">
+              <span class="badge">NLP · AI VERIFICATION</span>
+            </div>
+            <h3>Fake News Inspector</h3>
+            <p class="body-text">
+              Developed an AI-based news credibility analysis system that extracts claims, retrieves supporting evidence, and produces structured credibility scoring and verdicts.
+            </p>
+            <div class="pill-wrap">
+              <span class="pill">AI/ML</span>
+              <span class="pill">NLP</span>
+              <span class="pill">JavaScript</span>
+              <span class="pill">Node.js</span>
+            </div>
+            <div class="project-card__links">
+              <a href="https://github.com/AjeetRawat2/fakenews" target="_blank" rel="noopener noreferrer" class="link-arrow">
+                <span>github.com/AjeetRawat2/fakenews</span>
+                <span>↗</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- Featured Project 3 -->
+          <article class="glass-panel project-card reveal">
+            <div class="project-card__top">
+              <span class="badge">SUPERVISED ML</span>
+            </div>
+            <h3>Titanic Survival Predictor</h3>
+            <p class="body-text">
+              Built a supervised ML classification application featuring feature engineering, categorical encoding, numerical scaling, and interactive probability-based predictions.
+            </p>
+            <div class="pill-wrap">
+              <span class="pill">Python</span>
+              <span class="pill">Scikit-learn</span>
+              <span class="pill">Streamlit</span>
+            </div>
+            <div class="project-card__links">
+              <a href="https://github.com/AjeetRawat2/Titanic-Survival-Predictor" target="_blank" rel="noopener noreferrer" class="link-arrow">
+                <span>github.com/AjeetRawat2/Titanic-Survival-Predictor</span>
+                <span>↗</span>
+              </a>
+            </div>
+          </article>
+        </div>
+
+        <!-- Compact Other Projects Row -->
+        <div class="other-projects reveal">
+          <div class="other-projects__label">OTHER PROJECTS</div>
+          <div class="other-grid">
+            <a class="glass-panel mini-card" href="https://github.com/AjeetRawat2/AQI-check" target="_blank" rel="noopener noreferrer">
+              <div>
+                <strong>AQI Checker</strong>
+                <small>Flask · API</small>
+              </div>
+              <span>↗</span>
+            </a>
+            <a class="glass-panel mini-card" href="https://github.com/AjeetRawat2/MyDjangoTweet" target="_blank" rel="noopener noreferrer">
+              <div>
+                <strong>Django Tweet App</strong>
+                <small>Django · Full-Stack</small>
+              </div>
+              <span>↗</span>
+            </a>
+            <a class="glass-panel mini-card" href="https://github.com/AjeetRawat2/MyPortfolio-web" target="_blank" rel="noopener noreferrer">
+              <div>
+                <strong>Portfolio Website</strong>
+                <small>HTML · CSS · JavaScript</small>
+              </div>
+              <span>↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: EXPERIENCE, EDUCATION & CERTIFICATIONS (Act III→IV: 42s - 51.5s) -->
+    <section id="experience" class="story-section story-section--right" data-act="SCENE III → IV // ASCENT TO THE SUMMIT" data-t-start="42" data-t-end="51.5">
+      <div class="content-col content-col--mid">
+        <div class="section-head glass-panel glass-panel--slim reveal">
+          <div class="eyebrow">
+            <span class="eyebrow__bar"></span>
+            <span>04 / JOURNEY &amp; CREDENTIALS</span>
+          </div>
+          <h2 class="section-title">Experience, <span class="text-gold">Education</span> &amp; Certifications</h2>
+        </div>
+
+        <div class="timeline-stack">
+          <article class="glass-panel timeline-card reveal">
+            <div class="timeline-card__head">
+              <div>
+                <h3>AI/ML Intern</h3>
+                <p class="timeline-card__org">GrepR Consulting</p>
+              </div>
+              <span class="badge badge--gold">June – August 2026</span>
+            </div>
+            <p class="body-text">Applied machine learning and AI engineering internship focused on practical model workflows and intelligent application development.</p>
+          </article>
+
+          <article class="glass-panel timeline-card reveal">
+            <div class="timeline-card__head">
+              <div>
+                <h3>UI/UX Designer</h3>
+                <p class="timeline-card__org">SKLZ TECT LLP</p>
+              </div>
+              <span class="badge">July – August 2025</span>
+            </div>
+            <p class="body-text">Designed a complete website interface and interactive prototype using Figma with user-centered layout and navigation flows.</p>
+            <a href="https://www.figma.com/design/VblPuAfL5Yu7ZU4P5aklv5/ProAcademy-website" target="_blank" rel="noopener noreferrer" class="link-arrow">
+              <span>ProAcademy Website · Figma Prototype</span>
+              <span>↗</span>
+            </a>
+          </article>
+
+          <article class="glass-panel timeline-card reveal">
+            <div class="timeline-card__head">
+              <div>
+                <h3>B.Tech, Computer Science</h3>
+                <p class="timeline-card__org">Starex University</p>
+              </div>
+              <span class="badge">2024 – Ongoing</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="certs-grid reveal">
+          <article class="glass-panel cert-card">
+            <span class="cert-card__issuer">Oracle</span>
+            <h4>Oracle Cloud Infrastructure 2025: Foundation Associate</h4>
+          </article>
+          <article class="glass-panel cert-card">
+            <span class="cert-card__issuer">SKLZ TECT LLP</span>
+            <h4>Python Palette: Visualizing Insight</h4>
+          </article>
+          <article class="glass-panel cert-card">
+            <span class="cert-card__issuer">SKLZ TECT LLP</span>
+            <h4>Azure Insights: Data and Cloud Foundation</h4>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: CONTACT & FINALE (Act IV: 51.5s - 60s, Sunset Roar & Fire Breath) -->
+    <section id="contact" class="story-section story-section--left story-section--finale" data-act="SCENE IV // SKYWARD ROAR OVER THE HEAVENS" data-t-start="51.5" data-t-end="60">
+      <div class="content-col content-col--narrow">
+        <article class="glass-panel contact-card reveal">
+          <div class="eyebrow">
+            <span class="eyebrow__bar"></span>
+            <span>05 / CONNECT</span>
+          </div>
+          <h2 class="section-title">Let’s Build Something <span class="text-gold">Extraordinary</span></h2>
+          <p class="body-text">
+            Open to AI/ML internships, LLM engineering projects, full-stack collaborations, and UI/UX product design work.
+          </p>
+
+          <div class="contact-list">
+            <a class="contact-row" href="mailto:rawatajeet287@gmail.com">
+              <span class="contact-row__label">Email</span>
+              <strong>rawatajeet287@gmail.com</strong>
+            </a>
+            <button id="btn-copy-email" class="contact-row contact-row--btn" type="button">
+              <span class="contact-row__label">Quick Copy</span>
+              <strong id="copy-email-text">Copy Email Address</strong>
+            </button>
+            <a class="contact-row" href="tel:+919868631055">
+              <span class="contact-row__label">Phone</span>
+              <strong>+91 9868631055</strong>
+            </a>
+            <div class="contact-row">
+              <span class="contact-row__label">Location</span>
+              <strong>Gurugram, Haryana</strong>
+            </div>
+          </div>
+
+          <div class="contact-socials">
+            <a href="https://github.com/AjeetRawat2" target="_blank" rel="noopener noreferrer" class="btn btn--gold">GitHub ↗</a>
+            <a href="https://www.figma.com/design/VblPuAfL5Yu7ZU4P5aklv5/ProAcademy-website" target="_blank" rel="noopener noreferrer" class="btn btn--ghost">Figma ↗</a>
+            <a href="https://instagram.com/wanders_in_pics" target="_blank" rel="noopener noreferrer" class="btn btn--ghost">@wanders_in_pics ↗</a>
+          </div>
+
+          <div class="contact-footer">
+            <span>Ajeet Rawat · 3D Sculta-Pipe Scroll Experience</span>
+            <button type="button" class="link-btn" data-jump="hero">Back to Clouds ↑</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- INVISIBLE SCROLL SPACER (Drives the 60s 3D Dragon Flight & Fixed In-to-Out Z-Depth Sections) -->
+  <div id="scroll-spacer" class="scroll-spacer" aria-hidden="true"></div>
+
+  <!-- OFFLINE SELF-CONTAINED 3D ENGINE (Exact Sculta-Pipe Dragon Film) -->
+  <script src="assets/three.global.js"></script>
+  <script src="assets/sculta_assets.js"></script>
+  <script src="assets/dragon_scene.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

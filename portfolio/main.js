@@ -1,7 +1,7 @@
 const body=document.body;
 const root=document.documentElement;
 const finePointer=matchMedia('(pointer:fine)').matches;
-const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reducedMotion=false; // Keep particle patterns, drift, bursts & slider transition active even when OS animation effects are off
 const main=document.querySelector('main');
 const hero=main.querySelector('.hero');
 const ticker=main.querySelector('.ticker');
@@ -226,5 +226,24 @@ function sendRemi(question){const value=question.trim();if(!value||remiPanel.cla
 remiForm?.addEventListener('submit',event=>{event.preventDefault();sendRemi(remiInput.value)});
 document.querySelectorAll('.remi-suggestions button').forEach(button=>button.addEventListener('click',()=>sendRemi(button.textContent)));
 if(!mobileNative)scheduleStory();
+
+/* Portfolio mode slider: Particle (Main) <-> 3D Portfolio */
+document.querySelectorAll('.portfolio-switch').forEach(sw=>{
+  sw.querySelectorAll('a[data-target-mode]').forEach(link=>{
+    link.addEventListener('click',event=>{
+      const targetMode=link.getAttribute('data-target-mode');
+      const currentMode=sw.getAttribute('data-mode');
+      if(targetMode===currentMode){event.preventDefault();return}
+      if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
+      event.preventDefault();
+      sw.setAttribute('data-mode',targetMode);
+      sw.querySelectorAll('.portfolio-switch__opt').forEach(opt=>opt.classList.toggle('is-active',opt===link));
+      body.classList.add('is-switching-portfolio');
+      const href=link.getAttribute('href');
+      setTimeout(()=>{window.location.href=href},260);
+    });
+  });
+});
+
 
 
