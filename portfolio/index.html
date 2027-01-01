@@ -22,8 +22,6 @@
   </head>
   <body>
     <header class="nav"><a class="brand" href="#top"><span class="mark">A.</span><span class="brand-name">Ajeet Rawat</span></a>
-      <nav><a class="nav-button" data-label="Selected work" href="#work"><span>Selected work</span></a><a class="nav-button" data-label="About" href="#about"><span>About</span></a><a class="nav-button" data-label="Experience" href="#experience"><span>Experience</span></a>
-      </nav>
       <div class="portfolio-switch" role="group" aria-label="Switch portfolio mode" data-mode="particle">
         <span class="portfolio-switch__thumb" aria-hidden="true"></span>
         <a href="index.html" class="portfolio-switch__opt is-active" data-target-mode="particle" aria-current="page">
@@ -35,7 +33,14 @@
           <span class="portfolio-switch__short">3D</span>
         </a>
       </div>
-<button class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-word">DARK</span></button><button class="nav-cta remi-launch" type="button" aria-haspopup="dialog" aria-controls="remi-chat"><span class="remi-spark">✳</span>Talk to Remi <span>↗</span></button>
+      <div id="nav-drawer" class="nav-drawer">
+        <nav aria-label="Primary navigation"><a class="nav-button" data-label="Selected work" href="#work"><span>Selected work</span></a><a class="nav-button" data-label="About" href="#about"><span>About</span></a><a class="nav-button" data-label="Experience" href="#experience"><span>Experience</span></a>
+        </nav>
+        <div class="nav-drawer__actions">
+          <button class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-word">DARK</span></button><button class="nav-cta remi-launch" type="button" aria-haspopup="dialog" aria-controls="remi-chat"><span class="remi-spark">✳</span>Talk to Remi <span>↗</span></button>
+        </div>
+      </div>
+      <button id="nav-burger" class="nav-burger" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-drawer"><span></span><span></span><span></span></button>
     </header>
     <main id="top">
       <section class="hero">

@@ -3193,6 +3193,17 @@
         fov = lerp(50, 48, p);
       }
 
+      // On portrait mobile viewports (e.g. 6.7" 412x915 / 430x932), pull camera back & widen FOV
+      // so the dragon is noticeably smaller and framed in full view behind cards (desktop unchanged).
+      const mobileZoom = camera.aspect < 0.85 ? clamp((0.85 - camera.aspect) / 0.45, 0, 1) : 0;
+      if (mobileZoom > 0) {
+        const pull = 1 + mobileZoom * 1.15;
+        back *= pull;
+        out *= pull;
+        up += mobileZoom * 14;
+        fov += mobileZoom * 18;
+      }
+
       const desiredPos = hp.clone()
         .addScaledVector(fwd, -back)
         .addScaledVector(new THREE.Vector3(0, 1, 0), up)

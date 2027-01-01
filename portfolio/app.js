@@ -700,4 +700,32 @@
       });
     });
   });
+
+  // Mobile 3-line burger menu toggle for #hud-nav
+  const hudNav = document.getElementById('hud-nav');
+  const hudBurger = document.getElementById('btn-nav-burger');
+  const hudLinks = document.getElementById('hud-nav-links');
+  function setHudMenuOpen(open) {
+    if (!hudNav || !hudBurger) return;
+    hudNav.classList.toggle('is-menu-open', open);
+    hudBurger.setAttribute('aria-expanded', String(open));
+  }
+  hudBurger?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setHudMenuOpen(!hudNav.classList.contains('is-menu-open'));
+  });
+  hudLinks?.querySelectorAll('a').forEach((a) => {
+    a.addEventListener('click', () => setHudMenuOpen(false));
+  });
+  document.addEventListener('click', (e) => {
+    if (hudNav?.classList.contains('is-menu-open') && !hudNav.contains(e.target)) {
+      setHudMenuOpen(false);
+    }
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setHudMenuOpen(false);
+  });
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 960) setHudMenuOpen(false);
+  }, { passive: true });
 })();
